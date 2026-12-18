@@ -10,4 +10,4 @@ The whole app is one file, `index.html`, with the logo in `icons`. There is noth
 - The internal storage names still say `design-maker`. Changing them would hide designs that people have already saved.
 - "Describe it", which asks Claude for a design, only appears when the app runs as a claude.ai artifact.
 
-Live at https://design-maker-one.vercel.app/. Every push to `main` is published there by Vercel.
+Live at https://rattib-app.vercel.app/. Every push to `main` is published there by Vercel.
