@@ -1,0 +1,27 @@
+{
+  "name": "رتّب",
+  "short_name": "رتّب",
+  "description": "Make posters, invitations, cards and social posts by dragging in text, shapes and photos, then download them as a PDF, PNG or JPG.",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#32123a",
+  "theme_color": "#32123a",
+  "icons": [
+    {
+      "src": "icons/logo-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icons/logo.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "icons/maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
