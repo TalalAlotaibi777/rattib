@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <title>رتّب</title>
-<meta name="claude:search" content="رتّب (Rattib), a drag and drop design editor for posters, social posts, invitations and cards. Start from a template or describe a design to Claude, then drag in text, shapes and your own photos, move and resize them, add as many pages as needed, keep several saved designs, and download the result as a PDF, PNG or JPG. Plum sidebar, light workspace, orange accent. Also known as a poster maker, flyer maker, graphic editor or a simple Canva-style tool.">
+<meta name="claude:search" content="رتّب (Rattib), a drag and drop design editor for slides, posters, invitations and cards, on pages the size of a PowerPoint slide. Start from a template or describe a design to Claude, then drag in text, shapes and your own photos, move and resize them, add as many pages as needed, keep several saved designs, and download the result as a PDF, PNG or JPG. Plum sidebar, light workspace, orange accent. Also known as a poster maker, flyer maker, graphic editor or a simple Canva-style tool.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="description" content="رتّب: make posters, invitations, cards and social posts by dragging in text, shapes and photos, then download them as a PDF, PNG or JPG.">
+<meta name="description" content="رتّب: make slides, posters, invitations and cards by dragging in text, shapes and photos, then download them as a PDF, PNG or JPG.">
 <link rel="artifact-thumbnail" href="icons/preview.jpg">
 <link rel="icon" href="icons/favicon.ico" sizes="48x48">
 <link rel="icon" href="icons/logo-192.png" type="image/png" sizes="192x192">
@@ -15,7 +15,7 @@
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://rattib-app.vercel.app/">
 <meta property="og:title" content="رتّب">
-<meta property="og:description" content="Make posters, invitations, cards and social posts by dragging in text, shapes and photos, then download them as a PDF, PNG or JPG.">
+<meta property="og:description" content="Make slides, posters, invitations and cards by dragging in text, shapes and photos, then download them as a PDF, PNG or JPG.">
 <meta property="og:image" content="https://rattib-app.vercel.app/icons/preview.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -77,15 +77,15 @@ claude-header{grid-area:top;display:flex;align-items:center;gap:8px;padding:0 12
 #insp{grid-area:insp;border-left:1px solid var(--line)}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(106px,1fr));gap:12px}
 .grid.s{grid-template-columns:repeat(auto-fill,minmax(52px,1fr));gap:8px}
-.tpl canvas{height:auto!important}
+.tpl canvas{width:100%!important;height:auto!important}
 .item{border-radius:10px;background:var(--well);display:grid;place-items:center;overflow:hidden;touch-action:pan-y;user-select:none;-webkit-user-select:none;cursor:grab;position:relative}
 .item:hover{box-shadow:0 0 0 2px var(--acc)}
 .item canvas,.item img{display:block;max-width:100%;pointer-events:none}
 .grid.s .item{aspect-ratio:1}
 .tpl{align-content:start;background:none;border-radius:8px;gap:6px;overflow:visible;cursor:pointer;text-align:left;justify-items:start;font-size:14px}
-.tpl:hover{box-shadow:none}.tpl .pic{width:100%;height:150px;background:var(--well);border-radius:10px;display:grid;place-items:center}
+.tpl:hover{box-shadow:none}.tpl .pic{width:100%;aspect-ratio:16/9;background:var(--well);border-radius:8px;display:grid;place-items:center;overflow:hidden}
 .tpl:hover .pic{box-shadow:0 0 0 2px var(--acc)}
-.bl{width:84px;height:106px;background:#fff;color:#26102b;border:1px solid var(--line);border-radius:4px;display:grid;place-items:center}
+.bl{width:100%;height:100%;background:#fff;color:#26102b;border:1px solid var(--line);border-radius:8px;display:grid;place-items:center}
 .bl.ai{background:var(--acc);border:0}.bl.ai svg{width:34px;height:34px}
 #ask{display:block;width:100%;margin-top:5px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:inherit;padding:10px;font:400 16px/1.45 Figtree,system-ui,sans-serif;resize:vertical}
 #ai{width:min(560px,calc(100vw - 24px))}#ideas .btn{font-weight:500;font-size:14px;text-align:left}#amsg:empty{display:none}
@@ -170,7 +170,7 @@ dialog::backdrop{background:#1b0a20b3}
   claude-header .lg{display:none}
   .pane{padding:12px 12px 16px;border:0;border-top:1px solid var(--line)}
   #stage{padding:16px}.rz{display:none}#toast{width:max-content}#zoom{right:8px;bottom:80px}#stage{bottom:72px}#strip{height:72px;padding:0 6px;gap:2px}#strip .btn span{display:none}#strip .btn{padding:0 12px}#zoom .ib{width:40px;height:40px}
-  .grid.x{display:flex;overflow-x:auto}.grid.x .item{flex:0 0 112px;touch-action:pan-x}.grid.x .tpl .pic{height:116px}.grid.x .tpl :is(canvas,.bl){scale:.82}
+  .grid.x{display:flex;overflow-x:auto}.grid.x .item{flex:0 0 112px;touch-action:pan-x}.grid.x .tpl{flex-basis:168px}
   .grid.s.x .item{flex-basis:68px}
   .ex{grid-template-columns:1fr}.pv img{max-height:34vh}
 }
@@ -353,26 +353,27 @@ const T=(x,y,w,size,font,text,fill,o)=>({type:'text',x,y,w,h:size,size,font,text
 const S=(shape,x,y,w,h,fill,o)=>({type:'shape',shape,x,y,w,h,fill,stroke:'#26102b',sw:0,r:0,...o});
 const P=(img,x,y,w,h,o)=>({type:'image',img,x,y,w,h,mask:'rect',r:0,zoom:1,px:.5,py:.5,stroke:'#ffffff',sw:0,...o});
 const mid={align:'center'};
+/* every template is one PowerPoint widescreen slide */
+const SLIDE=[1920,1080];
 const TPL=[
- ['Summer sale','Square post',1080,1080,'#ff5a3c',()=>[S('ellipse',560,-180,760,760,'#ffc93c'),P('citrus',600,440,560,560,{mask:'ellipse'}),
-  T(70,90,900,250,'Anton','SUMMER\nSALE','#fff6e0',{lh:1.12}),S('burst',390,620,270,270,'#26102b',{rot:-10}),T(405,688,240,78,'Anton','40%\nOFF','#ffc93c',{...mid,rot:-10,lh:.98}),
-  T(74,930,480,40,'Poppins','This weekend only','#fff6e0',{bold:true})]],
- ['Jazz night','Event poster',1080,1350,'#f2c230',()=>[S('half',0,560,540,270,'#d6372b'),S('half',540,560,540,270,'#1d2a5b'),S('half',0,830,540,270,'#1d2a5b',{fy:true}),S('half',540,830,540,270,'#f6f0df',{fy:true}),
-  S('ellipse',195,755,150,150,'#f6f0df'),S('ellipse',735,755,150,150,'#f2c230'),T(64,60,960,290,'Abril Fatface','Jazz night','#1d2a5b',{size:190,lh:1}),T(70,290,700,46,'Space Grotesk','Live trio, good food and late tables in the garden','#1d2a5b',{lh:1.25}),
-  T(70,1160,520,64,'Abril Fatface','Friday 14 June','#1d2a5b'),T(70,1240,600,36,'Space Grotesk','Doors 7 pm, music from 8','#1d2a5b'),T(690,1162,320,36,'Space Grotesk','Free entry\nHarbour Hall','#1d2a5b',{align:'right',lh:1.4})]],
- ['Slow morning','Story',1080,1920,'#f3d3c5',()=>[S('ellipse',-220,1180,900,900,'#e8a68f'),P('hills',150,220,780,1040,{mask:'arch'}),T(90,1280,900,190,'Playfair Display','Take it slow today','#4a1f2b',{...mid,italic:true,lh:.98}),
-  T(190,1690,700,44,'Figtree','Make the coffee. Open the window. The list can wait an hour.','#4a1f2b',{...mid,lh:1.45}),S('spark',110,180,130,130,'#d9502e'),S('spark',860,1000,90,90,'#fff')]],
- ['Birthday party','Invitation',1080,1350,'#ff9ec4',()=>[S('blob',-160,-140,620,560,'#ffd84d'),S('blob',700,930,620,600,'#3454d1'),S('ellipse',800,130,170,200,'#e8314f',{rot:10}),S('ellipse',660,220,140,166,'#3454d1',{rot:-8}),S('rect',874,328,5,150,'#26102b',{rot:8}),S('rect',734,384,5,110,'#26102b',{rot:-6}),
-  T(80,430,920,60,'Poppins','You are invited to','#26102b',{bold:true,size:46}),T(70,510,960,220,'Pacifico','Mia turns\nseven!','#26102b',{size:170,lh:1.3}),T(84,1000,600,44,'Poppins','Saturday 3 May, 2 pm','#26102b',{bold:true}),T(84,1070,560,38,'Poppins','Games, cake and a treasure hunt in the back garden','#26102b',{lh:1.4}),S('star',90,120,120,120,'#e8314f',{rot:-14})]],
- ['Easy dinners','Video thumbnail',1280,720,'#1f7a5c',()=>[P('citrus',740,-60,780,840,{mask:'ellipse'}),T(60,70,800,200,'Archivo Black','10 easy\ndinners','#ffffff',{size:150,lh:1.04,shadow:true}),S('round',60,460,520,110,'#ffd84d',{r:24,rot:-3}),T(60,482,520,62,'Archivo Black','Under 20 min','#123f31',{...mid,rot:-3}),T(64,620,520,36,'Figtree','One pan, no fuss','#ffffff',{bold:true})]],
- ['Quote','Square post',1080,1080,'#3454d1',()=>[S('quarter',0,540,540,540,'#2b46b4'),S('quarter',540,0,540,540,'#2b46b4',{rot:180}),T(90,60,300,420,'DM Serif Display','“','#ffb3c7',{lh:.9}),T(100,350,880,108,'DM Serif Display','Start before you feel ready. Tidy it up later.','#ffffff',{lh:1.12}),S('line',104,850,150,8,'#ffb3c7'),T(100,890,700,40,'Figtree','Note to self','#ffffff')]],
- ['Thank you','Card',1400,1000,'#fff7f2',()=>[P('bloom',0,0,600,1000),T(660,270,720,190,'Lobster','Thank you','#b3263f',{size:158,lh:1.2}),T(668,500,600,42,'Figtree','For the flowers, the soup and the company. It meant a great deal.','#4a1f2b',{lh:1.5}),T(668,740,500,76,'Caveat','With love, Ana','#b3263f',{bold:true})]],
- ['Travel postcard','Card',1500,1000,'#ffffff',()=>[P('sea',40,40,1420,920,{py:.62,mask:'round',r:4}),T(100,90,1300,260,'Righteous','Hello from','#0b4a78',{size:90}),T(94,170,1300,300,'Righteous','THE COAST','#0b4a78',{size:200,lh:1.1}),S('burst',1140,620,260,260,'#ffd84d',{rot:12}),T(1150,700,240,44,'Righteous','Wish you were here','#7c2d3c',{...mid,rot:12,size:38})]],
- ['Business card','Print',1050,600,'#26102b',()=>[S('ellipse',690,-120,560,560,'#ff6136'),S('half',690,300,420,300,'#ffb3c7'),T(70,70,560,66,'Space Grotesk','Nora Field','#ffffff',{bold:true}),T(72,150,500,34,'Space Grotesk','Garden designer','#ffb3c7'),T(72,400,560,30,'Space Grotesk','hello@norafield.example\n555 0142\nnorafield.example','#ffffff',{lh:1.55})]],
- ['Adventure','Story',1080,1920,'#8f2f33',()=>[P('dunes',0,0,1080,1920),T(70,150,940,330,'Bebas Neue','GO\nFURTHER','#8f2f33',{lh:.9}),T(80,1640,920,50,'Montserrat','Three days, two tents and one very long walk','#ffe0a8',{bold:true,lh:1.3})]],
- ['Opening night','Wide cover',1920,1080,'#2b1a5a',()=>[P('city',800,0,1120,1080),S('rect',0,0,800,1080,'#f0567a'),T(100,150,1100,250,'Anton','CITY\nLIGHTS','#ffffff',{size:330,lh:1.12}),T(108,930,680,40,'Oswald','Photo exhibition, 9 to 30 November','#2b1a5a',{bold:true})]],
- ['Garage sale','Flyer',1080,1350,'#fff200',()=>[S('rect',0,0,1080,640,'#111111'),T(60,50,960,300,'Permanent Marker','Garage\nsale!','#fff200',{size:240,lh:1.08,rot:-3}),S('arrow',640,990,360,230,'#e8314f',{rot:-8}),T(64,700,950,80,'Archivo Black','Sunday from 9 am','#111111'),T(66,820,900,46,'Figtree','Bikes, books, a sofa, toys, tools and far too many mugs','#111111',{lh:1.35}),T(66,1060,560,56,'Archivo Black','12 Maple Street','#111111',{lh:1.2})]]
-];
+ ['Summer sale','#ff5a3c',()=>[S('ellipse',1060,-260,1200,1200,'#ffc93c'),P('citrus',1130,260,900,900,{mask:'ellipse'}),T(110,100,1140,330,'Anton','SUMMER\nSALE','#fff6e0',{lh:1.1}),
+  S('burst',830,610,310,310,'#26102b',{rot:-10}),T(850,678,270,90,'Anton','40%\nOFF','#ffc93c',{...mid,rot:-10,lh:.98}),T(116,900,700,52,'Poppins','This weekend only','#fff6e0',{bold:true})]],
+ ['Jazz night','#f2c230',()=>[S('half',1000,310,460,230,'#d6372b'),S('half',1460,310,460,230,'#1d2a5b'),S('half',1000,540,460,230,'#1d2a5b',{fy:true}),S('half',1460,540,460,230,'#f6f0df',{fy:true}),S('ellipse',1165,475,130,130,'#f6f0df'),S('ellipse',1625,475,130,130,'#f2c230'),
+  T(100,90,860,260,'Abril Fatface','Jazz\nnight','#1d2a5b',{lh:.95}),T(108,640,760,44,'Space Grotesk','Live trio, good food and late tables in the garden','#1d2a5b',{lh:1.3}),T(108,840,800,72,'Abril Fatface','Friday 14 June','#1d2a5b'),T(108,940,800,40,'Space Grotesk','Doors 7 pm, music from 8','#1d2a5b'),
+  T(1120,940,700,40,'Space Grotesk','Free entry, Harbour Hall','#1d2a5b',{align:'right'})]],
+ ['Slow morning','#f3d3c5',()=>[S('ellipse',-240,560,900,900,'#e8a68f'),P('hills',1060,110,700,970,{mask:'arch'}),T(120,230,900,190,'Playfair Display','Take it slow today','#4a1f2b',{italic:true,lh:.98}),
+  T(128,680,720,46,'Figtree','Make the coffee. Open the window. The list can wait an hour.','#4a1f2b',{lh:1.45}),S('spark',1690,90,140,140,'#d9502e'),S('spark',950,820,90,90,'#ffffff')]],
+ ['Birthday party','#ff9ec4',()=>[S('blob',-200,-220,820,700,'#ffd84d'),S('blob',1280,640,900,800,'#3454d1'),S('rect',1584,395,6,240,'#26102b',{rot:8}),S('rect',1382,490,6,190,'#26102b',{rot:-6}),S('ellipse',1490,110,250,294,'#e8314f',{rot:10}),S('ellipse',1260,250,210,250,'#3454d1',{rot:-8}),
+  T(130,150,1000,60,'Poppins','You are invited to','#26102b',{bold:true}),T(118,220,1120,230,'Pacifico','Mia turns\nseven!','#26102b',{lh:1.25}),T(132,840,1000,52,'Poppins','Saturday 3 May, 2 pm','#26102b',{bold:true}),T(132,915,1130,40,'Poppins','Games, cake and a treasure hunt in the back garden','#26102b',{lh:1.35}),S('star',1060,110,120,120,'#e8314f',{rot:-14})]],
+ ['Easy dinners','#1f7a5c',()=>[P('citrus',1080,-120,1100,1320,{mask:'ellipse'}),T(100,110,1020,215,'Archivo Black','10 easy\ndinners','#ffffff',{lh:1.04}),S('round',100,670,800,150,'#ffd84d',{r:24,rot:-3}),T(100,697,800,86,'Archivo Black','Under 20 min','#123f31',{...mid,rot:-3}),T(106,910,900,50,'Figtree','One pan, no fuss','#ffffff',{bold:true})]],
+ ['Quote','#3454d1',()=>[S('quarter',0,380,700,700,'#2b46b4'),S('quarter',1220,0,700,700,'#2b46b4',{rot:180}),T(160,90,400,480,'DM Serif Display','“','#ffb3c7',{lh:.9}),T(170,400,1600,120,'DM Serif Display','Start before you feel ready.\nTidy it up later.','#ffffff',{lh:1.14}),S('line',174,760,180,10,'#ffb3c7'),T(170,810,800,48,'Figtree','Note to self','#ffffff')]],
+ ['Thank you','#fff7f2',()=>[P('bloom',0,0,860,1080),T(960,240,920,210,'Lobster','Thank you','#b3263f',{lh:1.2}),T(970,540,800,52,'Figtree','For the flowers, the soup and the company. It meant a great deal.','#4a1f2b',{lh:1.5}),T(970,850,800,100,'Caveat','With love, Ana','#b3263f',{bold:true})]],
+ ['Travel postcard','#ffffff',()=>[P('sea',50,50,1820,980,{py:.62,mask:'round',r:4}),T(120,100,1300,110,'Righteous','Hello from','#0b4a78'),T(112,205,1700,250,'Righteous','THE COAST','#0b4a78'),S('burst',1500,650,320,320,'#ffd84d',{rot:12}),T(1520,755,280,48,'Righteous','Wish you were here','#7c2d3c',{...mid,rot:12})]],
+ ['Contact card','#26102b',()=>[S('ellipse',1250,-220,1020,1020,'#ff6136'),S('half',1250,560,760,520,'#ffb3c7'),T(130,140,1080,124,'Space Grotesk','Nora Field','#ffffff',{bold:true}),T(134,300,1000,62,'Space Grotesk','Garden designer','#ffb3c7'),T(134,720,1080,54,'Space Grotesk','hello@norafield.example\n555 0142\nnorafield.example','#ffffff',{lh:1.5})]],
+ ['Adventure','#8f2f33',()=>[P('dunes',0,0,1920,1080),T(120,90,1700,400,'Bebas Neue','GO FURTHER','#8f2f33',{lh:.95}),T(132,490,1500,54,'Montserrat','Three days, two tents and one very long walk','#7a2228',{bold:true,lh:1.3})]],
+ ['Opening night','#2b1a5a',()=>[P('city',800,0,1120,1080),S('rect',0,0,800,1080,'#f0567a'),T(100,150,1100,330,'Anton','CITY\nLIGHTS','#ffffff',{lh:1.12}),T(108,930,680,40,'Oswald','Photo exhibition, 9 to 30 November','#2b1a5a',{bold:true})]],
+ ['Garage sale','#fff200',()=>[S('rect',0,0,1060,1080,'#111111'),T(70,240,950,245,'Permanent Marker','Garage\nsale!','#fff200',{lh:1.08,rot:-3}),T(1130,120,740,100,'Archivo Black','Sunday\nfrom 9 am','#111111',{lh:1.05}),T(1134,380,700,46,'Figtree','Bikes, books, a sofa, toys, tools and far too many mugs','#111111',{lh:1.35}),T(1134,620,740,60,'Archivo Black','12 Maple Street','#111111'),S('arrow',1134,770,480,230,'#e8314f',{rot:-8})]]
+].map(([n,bg,f])=>[n,'Slide',...SLIDE,bg,f]);
 const tplPage=t=>({name:t[0],w:t[2],h:t[3],bg:t[4],els:t[5]().map(e=>({id:uid(),rot:0,op:100,...e,...(e.img&&{img:'s:'+e.img})}))});
 const tplDocs=TPL.map(tplPage);
 /* A design is {name,w,h,pages:[{id,bg,els}]}. doc.els and doc.bg always mean the page being edited; they are not saved. */
@@ -384,7 +385,7 @@ const hydrate=d=>{if(!d.pages){d={name:d.name,w:d.w,h:d.h,pages:[{id:uid(),bg:d.
 const fromTpl=t=>hydrate(tplPage(t));
 const allEls=()=>doc.pages.flatMap(p=>p.els);
 const sheet=p=>({w:doc.w,h:doc.h,bg:p.bg,els:p.els});
-const SIZES=[['Square post',1080,1080],['Portrait post',1080,1350],['Story',1080,1920],['Video thumbnail',1280,720],['Wide slide',1920,1080],['Card',1400,1000],['A4 page',1240,1754],['Banner',1500,500]];
+const SIZES=[['PowerPoint widescreen 16:9',1920,1080],['PowerPoint standard 4:3',1440,1080],['PowerPoint 16:10',1440,900]];
 
 /* ---------- state, history, saving ---------- */
 let doc=null,sel=[],snap='',past=[],future=[],z=1,fit=true,tab='tpl',drag=null,editing=null,clip=[],library=[],guides=[],mq=null,frame=0;
@@ -540,7 +541,9 @@ const useTpl=i=>{endEdit();sel=[];
 
 /* ---------- saved designs ---------- */
 const leave=async()=>{endEdit();clearTimeout(nudgeT);commit();return flush()};
-const show=(d,id,touched)=>{pg=0;doc=hydrate(JSON.parse(JSON.stringify(d)));cur={id,touched};past=[];future=[];snap=JSON.stringify(doc);stripKey=null;fit=true;select([]);refit();mark()};
+const show=(d,id,touched)=>{pg=0;doc=hydrate(JSON.parse(JSON.stringify(d)));cur={id,touched};past=[];future=[];
+  /* measure the words now, or drawing them later would look like an edit */
+  allEls().forEach(e=>{if(e.type==='text')e.h=layout(e).h});snap=JSON.stringify(doc);stripKey=null;fit=true;select([]);refit();mark()};
 const freeName=n=>{const t=new Set([...recs.values()].filter(q=>q.touched).map(q=>q.doc.name));if(!t.has(n))return n;let i=2;while(t.has(n+' '+i))i++;return n+' '+i};
 const newDesign=async(d,touched=false)=>{const name=doc.name,ok=await leave(),worth=cur.touched&&allEls().length>0;
   show({...d,name:freeName(d.name)},worth?uid():cur.id,touched);flush();
@@ -554,13 +557,13 @@ const when=t=>{const d=new Date(t);return d.toDateString()===new Date().toDateSt
 const cards=()=>{const a=[...recs.values()].filter(q=>q.touched||q.id===cur.id).sort((x,y)=>(y.id===cur.id)-(x.id===cur.id)||y.at-x.at);
   $('cards').innerHTML=a.map(q=>{const n=q.doc.pages?.length||1,i=esc(q.id),nm=esc(q.doc.name);return`<div class="card" aria-current="${q.id===cur.id}"><button class="op" data-l="open" data-id="${i}" aria-label="Open ${nm}"><span class="pic"><canvas data-c="${i}"></canvas></span><b>${nm}</b><small>${q.id===cur.id?'Open now':when(q.at)}${n>1?`, ${n} pages`:''}</small></button>${asking===q.id?`<p class="ask">Delete for good?</p><div class="row"><button class="btn no" data-l="del" data-id="${i}">Delete</button><button class="btn" data-l="keep">Keep</button></div>`:`<div class="row"><button class="ib" data-l="copy" data-id="${i}" aria-label="Duplicate ${nm}" title="Duplicate">${ic('copy')}</button><button class="ib" data-l="ask" data-id="${i}" aria-label="Delete ${nm}" title="Delete">${ic('trash')}</button></div>`}</div>`}).join('');drawCards()};
 const libAct={
-  async new(){await newDesign({name:'Untitled design',w:doc.w,h:doc.h,bg:'#ffffff',els:[]});$('lib').close()},
+  async new(){await newDesign({name:'Untitled design',w:SLIDE[0],h:SLIDE[1],bg:'#ffffff',els:[]});$('lib').close()},
   import(){$('pfile').value='';$('pfile').click()},
   async export(){await leave();const used=[...new Set(allEls().map(e=>e.img).filter(i=>i?.[0]==='u'&&imgs[i]))];$('lmsg').textContent=await saveFile(new Blob([JSON.stringify({app:'design-maker',v:1,doc,images:Object.fromEntries(used.map(i=>[i,imgs[i].src]))})],{type:'application/json'}),base()+'.design.json','Your design is still kept in this browser.')},
   open(id){openDesign(id)},ask(id){asking=id;cards()},keep(){asking=null;cards()},
   async copy(id){const q=recs.get(id),n={id:uid(),doc:{...JSON.parse(JSON.stringify(q.doc)),name:freeName(q.doc.name)},at:Date.now(),touched:true};recs.set(n.id,n);await kv('put',n,'design:'+n.id);cards()},
   async del(id){asking=null;const mineNow=id===cur.id;if(mineNow)clearTimeout(saveT);recs.delete(id);await kv('delete','design:'+id);
-    if(mineNow){const q=[...recs.values()].filter(x=>x.touched).sort((x,y)=>y.at-x.at)[0];if(q){show(q.doc,q.id,true);kv('put',{library,current:q.id},'lib')}else{show({name:'Untitled design',w:1080,h:1080,bg:'#ffffff',els:[]},uid(),false);await flush()}}cards()}};
+    if(mineNow){const q=[...recs.values()].filter(x=>x.touched).sort((x,y)=>y.at-x.at)[0];if(q){show(q.doc,q.id,true);kv('put',{library,current:q.id},'lib')}else{show({name:'Untitled design',w:SLIDE[0],h:SLIDE[1],bg:'#ffffff',els:[]},uid(),false);await flush()}}cards()}};
 $('lib').addEventListener('click',ev=>{const n=ev.target.closest('[data-l]');if(n){$('lmsg').textContent='';libAct[n.dataset.l](n.dataset.id)}});
 $('mine').addEventListener('click',async()=>{asking=null;$('lmsg').textContent='';await leave();await readAll();cards();$('lib').showModal();drawCards()});
 const saveNow=async()=>{endEdit();commit();cur.touched=true;const ok=await flush();toast(ok?`“${doc.name}” is saved in My designs`:'This browser can’t keep designs. Open My designs and save it as a file')};
@@ -583,7 +586,7 @@ $('pfile').addEventListener('change',async()=>{const f=$('pfile').files[0];if(!f
 
 /* ---------- describe a design to Claude ---------- */
 let ai=null,aiMode='new',ctl=null;
-const IDEAS={new:['Birthday invite for a 7-year-old who loves dinosaurs','Poster for a Saturday farmers’ market','Story post announcing a new bakery'],edit:['Make it more playful','Use calmer colours','Make the title bigger and bolder']};
+const IDEAS={new:['Birthday invite for a 7-year-old who loves dinosaurs','Slide for a Saturday farmers’ market','Opening slide for a new bakery'],edit:['Make it more playful','Use calmer colours','Make the title bigger and bolder']};
 const PICS={dunes:'orange desert dunes with a pale sun',sea:'sailing boat on a blue sea',hills:'misty blue mountains with a red sun',bloom:'pink, red and orange flowers',citrus:'orange, lime and grapefruit slices on yellow',city:'purple city skyline at night'};
 const RULES=()=>`You are a skilled graphic designer working inside a simple design editor. Reply with ONLY one JSON object, no other words:
 {"name":"short title","pages":[{"bg":"#rrggbb","els":[...]}]}
@@ -688,7 +691,7 @@ const act={
   back(){for(let i=1;i<doc.els.length;i++)if(sel.includes(doc.els[i].id)&&!sel.includes(doc.els[i-1].id))doc.els.splice(i-1,2,doc.els[i],doc.els[i-1]);commit();ui();dirty()},
   lock(){const es=chosen(),v=!es.every(e=>e.lock);es.forEach(e=>e.lock=v);commit();ui();dirty()},
   done(){endEdit();select([])},edit(){const e=chosen()[0];if(e)startEdit(e)},replace(){pick(sel[0])},upload(){pick()},
-  blank(){newDesign({name:'Untitled design',w:doc.w,h:doc.h,bg:'#ffffff',els:[]})},
+  blank(){newDesign({name:'Untitled design',w:SLIDE[0],h:SLIDE[1],bg:'#ffffff',els:[]})},
   bgnone(){doc.bg=doc.bg?null:'#ffffff';commit();ui();dirty()},
   nofill(){const es=chosen().filter(e=>e.type==='shape'),v=es[0].fill?null:'#ff6136';es.forEach(e=>{e.fill=v;if(!v&&!e.sw)e.sw=Math.round(U()*.008)});commit();ui();dirty()}};
 const alignTo=m=>{const es=chosen().filter(e=>!e.lock);if(!es.length)return;const f=es.length>1?union(es):{l:0,t:0,r:doc.w,b:doc.h};
@@ -743,7 +746,7 @@ const ui=()=>{if(!doc)return;document.body.classList.toggle('insp',sel.length>0)
   if(document.activeElement!==$('name'))$('name').value=doc.name;strip();hist()};
 const live=()=>{const e=sel.length===1&&get(sel[0]);if(!e)return;for(const k of['x','y','w','h','rot','size']){const n=$('n-'+k);if(n&&document.activeElement!==n)n.value=Math.round((e[k]||0)*10)/10}};
 let thT=0;const thumbs=()=>{cancelAnimationFrame(thT);thT=requestAnimationFrame(()=>{
-  document.querySelectorAll('canvas[data-t]').forEach(c=>{const d=tplDocs[c.dataset.t],k=Math.min(124/d.w,134/d.h,1);c.width=d.w*k*2;c.height=d.h*k*2;c.style.width=d.w*k+'px';c.style.height=d.h*k+'px';drawDoc(c.getContext('2d'),d,k*2)});
+  document.querySelectorAll('canvas[data-t]').forEach(c=>{const d=tplDocs[c.dataset.t],k=480/d.w;c.width=d.w*k;c.height=d.h*k;drawDoc(c.getContext('2d'),d,k)});
   document.querySelectorAll('canvas[data-s]').forEach(c=>{const x=c.getContext('2d'),s=c.dataset.s,[w,h]=s==='line'?[80,7]:s==='half'?[80,44]:s==='arch'?[60,80]:s==='arrow'?[80,56]:[78,78];x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,88,88);x.translate((88-w)/2,(88-h)/2);x.fillStyle='#ff6136';x.fill(pathOf(s,w,h,s==='round'?18:0),'evenodd')});doc?.pages.forEach((_,i)=>drawPg(i));if($('lib').open)drawCards()})};
 
 /* ---------- panel events ---------- */
@@ -807,9 +810,9 @@ const base=()=>doc.name.replace(/[^\p{L}\p{N}]+/gu,'-').replace(/^-|-$/g,'').toL
 const picked=()=>rng==='all'?doc.pages:[doc.pages[pg]];
 const fname=()=>{const n=picked().length;return base()+(n===1&&doc.pages.length>1?'-page-'+(pg+1):'')+'.'+(fmt==='pdf'?'pdf':n>1?'zip':fmt)};
 const weigh=n=>n>1e6?(n/1e6).toFixed(1)+' MB':Math.max(1,Math.round(n/1e3))+' KB';
-/* PDF: one JPEG per page. 150 design pixels make an inch, so the A4 preset prints as A4. */
-const PT=72/150;
-const makePdf=(shots,w,h)=>{const W=(w*PT).toFixed(2),H=(h*PT).toFixed(2),parts=[],at=[];let n=0;
+/* PDF: one JPEG per page. 144 design pixels make an inch, so a 1920 x 1080 page is PowerPoint's 13.333 x 7.5 inches. A4 pages saved before this stay A4. */
+const dpi=(w,h)=>Math.min(w,h)===1240&&Math.max(w,h)===1754?150:144;
+const makePdf=(shots,w,h)=>{const k0=72/dpi(w,h),W=(w*k0).toFixed(2),H=(h*k0).toFixed(2),parts=[],at=[];let n=0;
   const put=x=>{parts.push(x);n+=typeof x==='string'?x.length:x.size},obj=(i,head,body)=>{at[i]=n;put(i+' 0 obj\n'+head);if(body){put('\nstream\n');put(body);put('\nendstream')}put('\nendobj\n')};
   const title=[...Array(doc.name.length)].map((_,i)=>doc.name.charCodeAt(i).toString(16).padStart(4,'0')).join('');
   put('%PDF-1.4\n');obj(1,'<</Type/Catalog/Pages 2 0 R>>');obj(2,`<</Type/Pages/Count ${shots.length}/Kids[${shots.map((_,i)=>4+i*3+' 0 R').join(' ')}]>>`);obj(3,`<</Title<feff${title}>/Producer(Rattib)>>`);
@@ -839,7 +842,7 @@ const build=async()=>{const me=++job,pages=picked(),n=pages.length,pdf=fmt==='pd
   const r=pdf?makePdf(shots,doc.w,doc.h):n>1?await makeZip(shots):shots[0].blob;if(me!==job)return;
   blob=r;urls.forEach(u=>URL.revokeObjectURL(u));urls=shots.map(q=>URL.createObjectURL(q.blob));
   $('pv').className='pv'+(n>1?' many':'');$('pv').replaceChildren(...urls.map((u,i)=>{const m=new Image;m.src=u;m.alt=n>1?`Page ${i+1}`:'Preview of the finished design';return m}));
-  const cm=v=>+(v/150*2.54).toFixed(1);
+  const cm=v=>+(v/dpi(doc.w,doc.h)*2.54).toFixed(2);
   $('dims').textContent=(pdf?`${n} page${n>1?'s':''}, ${cm(doc.w)} × ${cm(doc.h)} cm`:`${n>1?n+' pictures in a ZIP file, each ':''}${W} × ${H} pixels`)+', '+weigh(r.size);$('save').disabled=false};
 $('open').innerHTML=ic('down')+'<span>Download</span>';$('open').addEventListener('click',()=>{endEdit();if(doc.pages.length<2)rng='one';$('dlg').showModal();build()});
 for(const[i,f]of[['fmt',v=>{fmt=v;if(v==='pdf'){if(scl<2)scl=2;if(doc.pages.length>1)rng='all'}}],['scl',v=>scl=+v],['rng',v=>rng=v]])$(i).addEventListener('click',ev=>{const n=ev.target.closest('button');if(!n)return;f(n.dataset.v);build()});

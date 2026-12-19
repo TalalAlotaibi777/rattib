@@ -1,7 +1,7 @@
 {
   "name": "رتّب",
   "short_name": "رتّب",
-  "description": "Make posters, invitations, cards and social posts by dragging in text, shapes and photos, then download them as a PDF, PNG or JPG.",
+  "description": "Make slides, posters, invitations and cards by dragging in text, shapes and photos, then download them as a PDF, PNG or JPG.",
   "start_url": "./",
   "display": "standalone",
   "background_color": "#32123a",
